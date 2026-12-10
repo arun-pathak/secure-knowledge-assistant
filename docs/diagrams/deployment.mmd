@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph host ["Host"]
+    Browser["Browser :8000/ui /docs"]
+    OllamaHost["Ollama :11434 optional"]
+  end
+
+  subgraph compose ["docker compose"]
+    API["api :8000"]
+    MCP["mcp :8001 SSE"]
+    DB[("db pgvector :5433 host")]
+    OllamaC["ollama profile :11434"]
+  end
+
+  Browser --> API
+  Browser --> MCP
+  API --> DB
+  MCP --> DB
+  API -.->|LLM_PROVIDER=ollama| OllamaHost
+  API -.-> OllamaC

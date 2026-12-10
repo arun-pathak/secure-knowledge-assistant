@@ -1,0 +1,13 @@
+flowchart LR
+  Host["MCP host\nClaude / IDE"]
+  MCP["MCP SSE :8001"]
+  Auth["MCP_API_KEY → identity"]
+  Ret["hybrid_search / sources"]
+  PG[("PostgreSQL")]
+  Aud["audit log"]
+
+  Host -->|env MCP_API_KEY| MCP
+  MCP --> Auth
+  MCP --> Ret
+  Ret --> PG
+  MCP --> Aud

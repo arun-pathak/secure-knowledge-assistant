@@ -1,0 +1,7 @@
+flowchart TB
+  Q[query] --> F[team filter\nsearchable docs]
+  F --> FTS[Postgres tsvector FTS]
+  F --> VEC[pgvector cosine\nfastembed]
+  FTS --> RRF[reciprocal rank fusion]
+  VEC --> RRF
+  RRF --> HITS[ranked EvidenceChunks]

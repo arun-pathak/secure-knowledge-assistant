@@ -1,0 +1,12 @@
+flowchart TB
+  R[retrieve]
+  S{sufficient?}
+  RW[rewrite query]
+  G[generate answer]
+  V[validate citations]
+  A[abstain]
+
+  R --> S
+  S -->|yes| G --> V --> OUT1([response])
+  S -->|no, retry| RW --> R
+  S -->|no, exhausted| A --> OUT2([response])

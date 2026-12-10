@@ -1,0 +1,7 @@
+flowchart LR
+  C[Client] -->|POST /ask| API[FastAPI]
+  API --> G[LangGraph]
+  G --> DB[(PostgreSQL)]
+  DB --> G
+  G --> API
+  API --> C
