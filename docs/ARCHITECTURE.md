@@ -1,6 +1,6 @@
 # Architecture
 
-See the [README diagram](../README.md#architecture) for the system graph.
+See the [README diagram](../README.md#architecture) for the system graph. PNG exports: [`SCREENSHOTS.md`](SCREENSHOTS.md).
 
 ## Trust boundaries
 

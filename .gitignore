@@ -14,3 +14,7 @@ ska_pgdata/
 demo/.playwright_videos/
 demo/*.raw.webm
 demo/*.sm.webm
+scripts/vendor/mermaid-*.tgz
+scripts/vendor/package/
+scripts/vendor/mermaid.min.js
+.playwright-browsers/
