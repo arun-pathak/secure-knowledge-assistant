@@ -1,0 +1,91 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ska
+      POSTGRES_PASSWORD: ska
+      POSTGRES_DB: ska
+    volumes:
+      - ska_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ska -d ska"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      # Host 5433 avoids conflict with a local PostgreSQL on 5432.
+      # API still uses db:5432 inside the Compose network.
+      - "5433:5432"
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      RUNNING_IN_DOCKER: "1"
+      DATABASE_URL: postgresql+asyncpg://ska:ska@db:5432/ska
+      DATABASE_URL_SYNC: postgresql://ska:ska@db:5432/ska
+      API_KEY_PEPPER: local-dev-pepper-change-in-prod
+      DOCS_PATH: sample_docs
+      LLM_PROVIDER: ${LLM_PROVIDER:-extractive}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      LLM_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/health'); exit(0 if r.status==200 else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 600s
+
+  mcp:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      RUNNING_IN_DOCKER: "1"
+      DATABASE_URL: postgresql+asyncpg://ska:ska@db:5432/ska
+      API_KEY_PEPPER: local-dev-pepper-change-in-prod
+      MCP_BIND_HOST: 0.0.0.0
+      MCP_PORT: 8001
+      MCP_TRANSPORT: sse
+      # Set MCP_API_KEY in your Claude MCP host config per user/team (not in tool args).
+      MCP_API_KEY: ${MCP_API_KEY:-general_key}
+    command: ["python", "-m", "app.mcp_server"]
+    ports:
+      - "8001:8001"
+
+volumes:
+  ska_pgdata:
+  ollama_data:

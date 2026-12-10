@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph clients [Clients]
+    Apps[Company apps]
+    Claude[Claude via MCP]
+  end
+
+  subgraph edge [Application]
+    API[FastAPI REST :8000]
+    UI[Web UI /ui]
+    MCP[MCP SSE :8001]
+    Agent[LangGraph bounded workflow]
+  end
+
+  subgraph core [Shared services]
+    Auth[API key to team mapping]
+    Ret[Hybrid retrieval FTS plus pgvector]
+    LLM[Ollama or extractive answers]
+    Cit[Citation validation]
+    Audit[Safe audit log]
+  end
+
+  subgraph data [Data]
+    PG[(PostgreSQL plus pgvector)]
+    Docs[Markdown corpus]
+  end
+
+  Apps --> API
+  UI --> API
+  Claude --> MCP
+  API --> Agent
+  MCP --> Ret
+  Agent --> Auth --> Ret
+  Agent --> LLM --> Cit
+  API --> Audit
+  Ret --> PG
+  Docs -->|ingestion| PG

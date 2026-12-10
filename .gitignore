@@ -1,0 +1,16 @@
+.env
+.venv/
+.venv-demo/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+.idea/
+.vscode/
+ska_pgdata/
+demo/.playwright_videos/
+demo/*.raw.webm
+demo/*.sm.webm

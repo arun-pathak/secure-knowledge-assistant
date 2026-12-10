@@ -1,0 +1,1 @@
+"""Secure Company Knowledge Assistant."""
